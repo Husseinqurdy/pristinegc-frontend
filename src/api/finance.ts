@@ -10,6 +10,7 @@ export type Client = {
   is_active: boolean
   created_at: string
   full_name: string
+  is_self?: boolean
 }
 
 export type Income = {
@@ -92,6 +93,18 @@ export type ClientCredentials = { username: string; generated_password: string }
 
 export const clientsApi = {
   list: () => api.get<Client[]>('/auth/clients/').then((r) => r.data),
+  /** Clients plus the accountant's own business (first), for pickers and filters. */
+  listWithMyBusiness: async () => {
+    const [clients, mine] = await Promise.all([
+      api.get<Client[]>('/auth/clients/').then((r) => r.data),
+      api.get<{ id: string; business_name: string }>('/auth/my-business/').then((r) => r.data),
+    ])
+    const own: Client = {
+      id: String(mine.id), business_name: `My Business - ${mine.business_name}`, company_name: '',
+      business_type: '', is_active: true, created_at: '', full_name: '', is_self: true,
+    }
+    return [own, ...clients]
+  },
   create: (payload: Partial<Client> & { username: string; email?: string; phone?: string }) =>
     api.post('/auth/clients/', payload).then((r) => r.data),
   update: (id: string, payload: Partial<Client>) => api.patch(`/auth/clients/${id}/`, payload).then((r) => r.data),

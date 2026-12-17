@@ -48,7 +48,7 @@ export default function AssetsLiabilities() {
     setLoading(false)
   }
 
-  useEffect(() => { load(); if (isAccountant) clientsApi.list().then(setClients) }, [filterClient])
+  useEffect(() => { load(); if (isAccountant) clientsApi.listWithMyBusiness().then(setClients) }, [filterClient])
 
   function openCreate() {
     setEditingAsset(null); setEditingLiab(null)

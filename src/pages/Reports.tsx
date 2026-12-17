@@ -42,7 +42,7 @@ export default function Reports() {
   const periodInvalid = Boolean(dateFrom && dateTo && dateFrom > dateTo)
 
   useEffect(() => {
-    if (isAccountant) clientsApi.list().then(setClients)
+    if (isAccountant) clientsApi.listWithMyBusiness().then(setClients)
   }, [isAccountant])
 
   useEffect(() => {

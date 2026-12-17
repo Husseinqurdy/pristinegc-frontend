@@ -60,7 +60,7 @@ export default function ExpensesPage() {
     load()
     setSelected(new Set())
     categoriesApi.list().then(setCategories)
-    if (isAccountant) clientsApi.list().then(setClients)
+    if (isAccountant) clientsApi.listWithMyBusiness().then(setClients)
   }, [filterClient])
 
   function openCreate() {

@@ -49,7 +49,7 @@ export default function IncomePage() {
   useEffect(() => {
     load()
     setSelected(new Set())
-    if (isAccountant) clientsApi.list().then(setClients)
+    if (isAccountant) clientsApi.listWithMyBusiness().then(setClients)
   }, [filterClient])
 
   function openCreate() {
