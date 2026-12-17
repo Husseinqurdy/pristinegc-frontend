@@ -59,6 +59,8 @@ export type Liability = {
   date_recorded: string
 }
 
+export type ServiceLine = { id?: string; description: string; quantity: string; unit_price: string; amount?: string }
+
 export type ServicePayment = {
   id: string
   client: string
@@ -69,7 +71,20 @@ export type ServicePayment = {
   date: string
   status: 'unpaid' | 'partial' | 'paid'
   notes: string
+  lines: ServiceLine[]
+  discount_type: 'amount' | 'percent'
+  discount_value: string
+  vat_percent: string
+  wht_percent: string
+  previous_balance: string
+  subtotal: string
+  discount_amount: string
+  vat_amount: string
+  wht_amount: string
 }
+
+export type ServiceItem = { id: string; name: string; default_price: string; is_active: boolean }
+export type ServiceSettings = { default_vat_percent: string; default_wht_percent: string }
 
 export type ReportSummary = {
   total_income: number
@@ -176,6 +191,20 @@ export const servicePaymentsApi = {
   update: (id: string, payload: Partial<ServicePayment>) => api.patch(`/finance/service-payments/${id}/`, payload).then((r) => r.data),
   remove: (id: string) => api.delete(`/finance/service-payments/${id}/`),
   downloadPdf: (id: string) => api.get(`/finance/service-payments/${id}/pdf/`, { responseType: 'blob' }),
+  previousBalance: (client: string, exclude?: string) =>
+    api.get<{ previous_balance: string }>('/finance/service-payments/previous-balance/', { params: { client, exclude } }).then((r) => r.data),
+}
+
+export const serviceItemsApi = {
+  list: () => api.get<ServiceItem[]>('/finance/service-items/').then((r) => r.data),
+  create: (payload: Partial<ServiceItem>) => api.post<ServiceItem>('/finance/service-items/', payload).then((r) => r.data),
+  update: (id: string, payload: Partial<ServiceItem>) => api.patch<ServiceItem>(`/finance/service-items/${id}/`, payload).then((r) => r.data),
+  remove: (id: string) => api.delete(`/finance/service-items/${id}/`),
+}
+
+export const serviceSettingsApi = {
+  get: () => api.get<ServiceSettings>('/finance/service-settings/').then((r) => r.data),
+  update: (payload: Partial<ServiceSettings>) => api.patch<ServiceSettings>('/finance/service-settings/', payload).then((r) => r.data),
 }
 
 export const reportsApi = {
